@@ -6,5 +6,8 @@ public sealed class CreateDeviceEventRequest
 {
     [Required]
     [StringLength(200, MinimumLength = 1)]
-    public string? UserDeviceName { get; init; }
+    public string UserDeviceName { get; init; }
+
+    [Required]
+    public DateTime DateTime { get; init; }
 }
