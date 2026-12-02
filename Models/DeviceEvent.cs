@@ -6,5 +6,5 @@ public sealed class DeviceEvent
 
     public required string UserDeviceName { get; set; }
 
-    public DateTime DateTime { get; set; }
+    public DateTimeOffset DateTime { get; set; }
 }

@@ -13,7 +13,7 @@ BEGIN
     (
         Id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DeviceEvents PRIMARY KEY,
         UserDeviceName NVARCHAR(200) NOT NULL,
-        [DateTime] DATETIME2(7) NOT NULL
+        [DateTime] DATETIMEOFFSET(7) NOT NULL
     );
 END;
 GO

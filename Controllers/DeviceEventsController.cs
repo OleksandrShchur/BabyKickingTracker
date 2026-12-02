@@ -37,7 +37,7 @@ public sealed class DeviceEventsController(AppDbContext db, IConfiguration confi
         var item = new DeviceEvent
         {
             UserDeviceName = request.UserDeviceName.Trim(),
-            DateTime = request.DateTime.Value
+            DateTime = request.DateTime!.Value
         };
 
         db.DeviceEvents.Add(item);
