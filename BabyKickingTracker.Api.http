@@ -1,0 +1,19 @@
+@BabyKickingTracker.Api_HostAddress = http://localhost:5160
+@ApiKey = rb1piONCjrj2uoDFYYFYmf1fdOabQ1na/Cz20JBK5k4=
+
+HEAD {{BabyKickingTracker.Api_HostAddress}}/health
+
+###
+
+POST {{BabyKickingTracker.Api_HostAddress}}/api/device-events
+X-API-Key: {{ApiKey}}
+Content-Type: application/json
+
+{
+  "userDeviceName": "My phone",
+  "dateTime": "2026-12-02T19:30:00+02:00"
+}
+
+###
+
+GET {{BabyKickingTracker.Api_HostAddress}}/api/device-event-info?deviceName=My%20phone
