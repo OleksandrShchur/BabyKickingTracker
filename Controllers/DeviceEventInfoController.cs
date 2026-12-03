@@ -10,6 +10,27 @@ namespace BabyKickingTracker.Api.Controllers;
 [Route("api/device-event-info")]
 public sealed class DeviceEventInfoController(AppDbContext db) : ControllerBase
 {
+    // GET /api/device-event-info/today?deviceName=...
+    [HttpGet("today")]
+    public async Task<ActionResult<TodayDeviceEventsResponse>> GetToday(
+        [FromQuery, Required] string deviceName,
+        CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        var events = await db.DeviceEvents
+            .AsNoTracking()
+            .Where(item => item.UserDeviceName == deviceName.Trim()
+                && item.DateTime.Year == today.Year
+                && item.DateTime.Month == today.Month
+                && item.DateTime.Day == today.Day)
+            .OrderBy(item => item.DateTime)
+            .Select(item => item.DateTime)
+            .ToListAsync(cancellationToken);
+
+        return Ok(new TodayDeviceEventsResponse(today, events));
+    }
+
     // GET /api/device-event-info?deviceName=...
     [HttpGet]
     public async Task<ActionResult<Dictionary<string, int>>> GetAll(
@@ -36,3 +57,5 @@ public sealed class DeviceEventInfoController(AppDbContext db) : ControllerBase
             group => group.Count));
     }
 }
+
+public sealed record TodayDeviceEventsResponse(DateOnly Date, IReadOnlyList<DateTimeOffset> Events);

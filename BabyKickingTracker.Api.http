@@ -17,3 +17,7 @@ Content-Type: application/json
 ###
 
 GET {{BabyKickingTracker.Api_HostAddress}}/api/device-event-info?deviceName=My%20phone
+
+###
+
+GET {{BabyKickingTracker.Api_HostAddress}}/api/device-event-info/today?deviceName=My%20phone
