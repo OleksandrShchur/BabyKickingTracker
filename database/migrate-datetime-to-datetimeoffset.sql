@@ -13,3 +13,15 @@ BEGIN
     ALTER TABLE dbo.DeviceEvents
         ALTER COLUMN [DateTime] DATETIMEOFFSET(7) NOT NULL;
 END;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.DeviceEvents')
+      AND name = N'IX_DeviceEvents_UserDeviceName_DateTime'
+)
+BEGIN
+    CREATE INDEX IX_DeviceEvents_UserDeviceName_DateTime
+        ON dbo.DeviceEvents (UserDeviceName, [DateTime]);
+END;

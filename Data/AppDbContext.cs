@@ -15,5 +15,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         deviceEvent.Property(item => item.Id).UseIdentityColumn();
         deviceEvent.Property(item => item.UserDeviceName).HasMaxLength(200).IsRequired();
         deviceEvent.Property(item => item.DateTime).HasColumnType("datetimeoffset(7)").IsRequired();
+        deviceEvent.HasIndex(item => new { item.UserDeviceName, item.DateTime });
     }
 }
