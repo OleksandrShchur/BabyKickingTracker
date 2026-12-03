@@ -34,10 +34,39 @@ public sealed class DeviceEventsController(AppDbContext db, IConfiguration confi
             return ValidationProblem(ModelState);
         }
 
+        var deviceName = request.UserDeviceName.Trim();
+        var requestedDateTime = request.DateTime!.Value;
+        var lastDateTime = await db.DeviceEvents
+            .AsNoTracking()
+            .Where(record => record.UserDeviceName == deviceName)
+            .OrderByDescending(record => record.DateTime)
+            .Select(record => (DateTimeOffset?)record.DateTime)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (lastDateTime is not null)
+        {
+            var nextAllowedDateTime = lastDateTime.Value.AddMinutes(5);
+            if (requestedDateTime < nextAllowedDateTime)
+            {
+                var waitSeconds = (int)Math.Clamp(
+                    Math.Ceiling((nextAllowedDateTime - requestedDateTime).TotalSeconds),
+                    1d,
+                    int.MaxValue);
+
+                Response.Headers["Retry-After"] = waitSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return StatusCode(StatusCodes.Status429TooManyRequests, new
+                {
+                    error = "A device event can only be saved once every 5 minutes.",
+                    nextAllowedDateTime,
+                    retryAfterSeconds = waitSeconds
+                });
+            }
+        }
+
         var item = new DeviceEvent
         {
-            UserDeviceName = request.UserDeviceName.Trim(),
-            DateTime = request.DateTime!.Value
+            UserDeviceName = deviceName,
+            DateTime = requestedDateTime
         };
 
         db.DeviceEvents.Add(item);
