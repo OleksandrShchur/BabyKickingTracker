@@ -5,7 +5,7 @@ ASP.NET Core Web API on .NET 10 with SQL Server storage.
 ## Endpoints
 
 - `HEAD /health` — returns `200 OK` when the API process is running. It does not depend on SQL Server.
-- `POST /api/device-events` — saves a device event after checking the `X-API-Key` header.
+- `POST /api/device-events` — saves a device event after checking the `X-API-Key` header. The same device name must wait five minutes between timestamps; an early request returns `429 Too Many Requests` with a `Retry-After` header.
 - `GET /api/device-event-info?deviceName=My%20phone` — returns daily event counts for the device's full available period as a JSON object keyed by date.
 
 The POST endpoint preserves the timestamp and UTC offset exactly as supplied in the request. SQL Server stores it as `datetimeoffset(7)`. The full-period GET groups events by the calendar date in that timestamp. Include an explicit offset in the ISO 8601 value (for example, `2026-12-02T19:30:00+02:00`). A response looks like `{ "2026-12-02": 4, "2026-12-03": 2 }`.
